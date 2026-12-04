@@ -144,7 +144,7 @@
             "type": 3
         }, {
             "key": "csp_iqiyi",
-            "name": "👌爱qi艺[官源]",
+            "name": "👌琪琪家[官源]",
             "type": 3,
             "api": "csp_iqiyi",
             "searchable": 1,
@@ -154,14 +154,14 @@
         }, {
             "key": "果果家②PY",
             "name": "👌guoguo丨[1080P&&4k]",
-            "api": "./T3芒果TV.py",
+            "api": "./T3MGTV.py",
             "filterable": 1,
             "quickSearch": 1,
             "searchable": 1,
             "type": 3
         }, {
             "key": "csp-youku",
-            "name": "👌youku[官源]",
+            "name": "👌库库家[官源]",
             "type": 3,
             "api": "csp_youku",
             "searchable": 1,
@@ -169,22 +169,22 @@
             "filterable": 1,
             "jar": "./库库家.jar"
         }, {
-            "key": "爱腾讯",
-            "name": "👌腾xun[官源]",
+            "key": "爱腾腾",
+            "name": "👌腾腾[官源]",
             "type": 3,
             "api": "./drpy2.min.js",
             "ext": "./qq.js"
         }, {
-            "key": "腾讯4K",
-            "name": "👌腾讯4K[官源]",
-            "api": "./腾讯4K.py",
+            "key": "腾腾4K",
+            "name": "👌腾腾4K[官源]",
+            "api": "./腾腾4K.py",
             "filterable": 1,
             "quickSearch": 1,
             "searchable": 1,
             "type": 3
         }, {
-            "key": "腾讯4K2",
-            "name": "👌腾讯4K2 py",
+            "key": "腾腾4K2",
+            "name": "👌腾腾4K2 py",
             "api": "./腾云驾雾.py",
             "filterable": 1,
             "quickSearch": 1,
