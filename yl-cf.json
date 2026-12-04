@@ -33,8 +33,7 @@
             "quickSearch": 1,
             "searchable": 1,
             "type": 3
-        }, 
-		{
+        }, {
             "key": "青花瓷影视",
             "name": "👌青花瓷影视|[1080P] ",
             "api": "./青花瓷影视.py",
@@ -42,8 +41,7 @@
             "quickSearch": 1,
             "searchable": 1,
             "type": 3
-        },
-		{
+        }, {
             "key": "影视工厂 PY",
             "name": "👌影视工厂丨[1080P]",
             "api": "./影视工厂.py",
@@ -180,6 +178,14 @@
             "key": "腾讯4K",
             "name": "👌腾讯4K[官源]",
             "api": "./腾讯4K.py",
+            "filterable": 1,
+            "quickSearch": 1,
+            "searchable": 1,
+            "type": 3
+        }, {
+            "key": "腾讯4K2",
+            "name": "👌腾讯4K2 py",
+            "api": "./腾云驾雾.py",
             "filterable": 1,
             "quickSearch": 1,
             "searchable": 1,
@@ -666,7 +672,7 @@
             "quickSearch": 1,
             "filterable": 1,
             "genre": "shortdrama"
-        },{
+        }, {
             "key": "lvdou",
             "name": "👌免米┃免米高码4K",
             "type": 3,
@@ -2522,8 +2528,7 @@
             "ua": "okhttp/3",
             "epg": "https://epg.112114.eu.org/?ch={name}&date={date}",
             "logo": "https://epg.112114.eu.org/logo/{name}.png"
-        }, 		
-		{
+        }, {
             "name": "港澳台免费261126",
             "type": 0,
             "url": "https://hrtv.118138.xyz/tv_proxy.m3u",
@@ -2532,8 +2537,7 @@
             "ua": "okhttp/3",
             "epg": "https://epg.112114.eu.org/?ch={name}&date={date}",
             "logo": "https://epg.112114.eu.org/logo/{name}.png"
-        }, 
-		{
+        }, {
             "name": "央卫流畅",
             "type": 0,
             "url": "https://gh-proxy.com/https://raw.githubusercontent.com/Cx4x/xdd/refs/heads/master/output/ipv4/result.m3u",
@@ -2542,8 +2546,7 @@
             "ua": "okhttp/3",
             "epg": "https://epg.112114.eu.org/?ch={name}&date={date}",
             "logo": "https://epg.112114.eu.org/logo/{name}.png"
-        },
-		{
+        }, {
             "name": "dsjcs-zb",
             "type": 0,
             "url": "https://gh-proxy.org/https://raw.githubusercontent.com/bang359/dsj/refs/heads/main/dsjcs.txt",
