@@ -40,7 +40,17 @@
             "quickSearch": 1,
             "searchable": 1,
             "type": 3
-        }, {
+        }, 
+		{
+            "key": "八哥网.py",
+            "name": "👌八哥网丨[1080P]",
+            "api": "./八哥网.py",
+            "filterable": 1,
+            "quickSearch": 1,
+            "searchable": 1,
+            "type": 3
+        },
+		{
             "key": "瓜子app",
             "name": "瓜子app | [1080P]",
             "api": "./瓜子APP.py",
