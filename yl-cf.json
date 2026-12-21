@@ -135,6 +135,46 @@
             "searchable": 1,
             "changeable": 1
         }, {
+            "key": "米诺.py",
+            "name": "🍊米诺┃[4k]",
+            "api": "./米诺.py",
+            "filterable": 1,
+            "quickSearch": 1,
+            "searchable": 1,
+            "type": 3
+        }, {
+            "key": "咕噜.py",
+            "name": "👌咕噜┃[4k]",
+            "api": "./咕噜.py",
+            "filterable": 1,
+            "quickSearch": 1,
+            "searchable": 1,
+            "type": 3
+        }, {
+            "key": "河豚.py",
+            "name": "👌河豚┃[4k]",
+            "api": "./河豚.py",
+            "filterable": 1,
+            "quickSearch": 1,
+            "searchable": 1,
+            "type": 3
+        }, {
+            "key": "剧迷.py",
+            "name": "👌剧迷┃[4k]",
+            "api": "./剧迷.py",
+            "filterable": 1,
+            "quickSearch": 1,
+            "searchable": 1,
+            "type": 3
+        }, {
+            "key": "橘汁.py",
+            "name": "👌橘汁┃[4k]",
+            "api": "./橘汁.py",
+            "filterable": 1,
+            "quickSearch": 1,
+            "searchable": 1,
+            "type": 3
+        }, {
             "key": "1905 PY",
             "name": "👌1905电影网丨[720p]",
             "api": "./1905.py",
