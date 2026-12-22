@@ -40,8 +40,7 @@
             "quickSearch": 1,
             "searchable": 1,
             "type": 3
-        }, 
-		{
+        }, {
             "key": "八哥网.py",
             "name": "👌八哥网丨[1080P]",
             "api": "./八哥网.py",
@@ -49,8 +48,15 @@
             "quickSearch": 1,
             "searchable": 1,
             "type": 3
-        },
-		{
+        }, {
+            "key": "文才影视",
+            "name": "👌文才影视 | [1080P]",
+            "api": "./文才影视.py",
+            "filterable": 1,
+            "quickSearch": 1,
+            "searchable": 1,
+            "type": 3
+        }, {
             "key": "瓜子app",
             "name": "瓜子app | [1080P]",
             "api": "./瓜子APP.py",
@@ -58,7 +64,7 @@
             "quickSearch": 1,
             "searchable": 1,
             "type": 3
-        },{
+        }, {
             "key": "葵花影视网 PY",
             "name": "葵花影视网丨[1080P]",
             "api": "./葵花影视网.py",
@@ -78,14 +84,6 @@
             "key": "葵花影院 PY",
             "name": "葵花影院丨[1080P]",
             "api": "./葵花影院.py",
-            "filterable": 1,
-            "quickSearch": 1,
-            "searchable": 1,
-            "type": 3
-        }, {
-            "key": "绮梦短剧 PY",
-            "name": "绮梦短剧丨[短剧]",
-            "api": "./绮梦短剧.py",
             "filterable": 1,
             "quickSearch": 1,
             "searchable": 1,
@@ -143,7 +141,7 @@
         }, {
             "key": "兄弟PY",
             "name": "👌兄弟丨[1080P]",
-            "api": "https://mpimg.cn/down.php/b1cdcf76574a0cb24d5b937d46458cdf.py",
+            "api": "./兄弟.py",
             "filterable": 1,
             "quickSearch": 1,
             "searchable": 1,
@@ -203,7 +201,7 @@
             "quickSearch": 1,
             "searchable": 1,
             "type": 3
-        },{
+        }, {
             "key": "奈飞电影",
             "name": "奈飞电影[1080P]",
             "type": 3,
@@ -1163,7 +1161,7 @@
             "url": "http://1.94.221.189:88/algorithm.php?url="
         }
     ],
-    "lives": [ {
+    "lives": [{
             "name": "源力zb",
             "type": 0,
             "url": "./ylzb-zy.txt",
