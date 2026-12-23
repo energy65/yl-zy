@@ -656,7 +656,18 @@
             "filterable": 1,
             "order_num": 0,
             "ext": "./6V新版[磁].js"
-        }, {
+        }, 
+		 {
+            "key": "6v[磁]",
+            "name": "new6v｜js磁力[1080P]",
+            "type": 3,
+            "searchable": 1,
+            "quickSearch": 1,
+            "filterable": 1,
+            "order_num": 0,
+            "api": "./6V新版[磁].js"
+        },
+		{
             "key": "美剧迷",
             "name": "🦅美剧迷｜磁力[1080P]",
             "type": 3,
