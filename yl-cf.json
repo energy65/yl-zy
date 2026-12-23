@@ -650,12 +650,12 @@
             "key": "hipy_js_6V新版[磁]",
             "name": "New6V｜js磁力[1080P]",
             "type": 3,
-            "api": "./js/drpy2.min.js",
+            "api": "./drpy2.min.js",
             "searchable": 1,
             "quickSearch": 1,
             "filterable": 1,
             "order_num": 0,
-            "ext": "./js/6V新版[磁].js"
+            "ext": "./6V新版[磁].js"
         }, {
             "key": "美剧迷",
             "name": "🦅美剧迷｜磁力[1080P]",
