@@ -345,6 +345,15 @@
             "type": 3
         },
 		{
+            "key": "kuaizhui.py",
+            "name": "👌kuaizhui|[1080p]",
+            "api": "./kuaizhui.py",
+            "filterable": 1,
+            "quickSearch": 1,
+            "searchable": 1,
+            "type": 3
+        },
+		{
             "key": "py_星辰4k",
             "name": "👌星辰4k|[1080p]",
             "type": 3,
