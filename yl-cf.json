@@ -407,39 +407,7 @@
             "quickSearch": 1,
             "searchable": 1,
             "type": 3
-        }, {
-            "key": "csp_Guazi",
-            "name": "👌🏻瓜子优质②┃[1080P]",
-            "type": 3,
-            "api": "csp_Guazi",
-            "searchable": 1,
-            "changeable": 1,
-            "jar": "./vox.jar"
-        }, {
-            "key": "瓜子优质 PY",
-            "name": "👌瓜子优质③丨[1080P]",
-            "api": "./瓜娃子.py",
-            "filterable": 1,
-            "quickSearch": 1,
-            "searchable": 1,
-            "type": 3
-        }, {
-            "key": "[4K]瓜子APP.py PY",
-            "name": "👌瓜子4k丨[1080P]",
-            "api": "./[4K]瓜子APP.py",
-            "filterable": 1,
-            "quickSearch": 1,
-            "searchable": 1,
-            "type": 3
-        }, {
-            "key": "猎手PY",
-            "name": "👌猎手丨[1080P]",
-            "api": "https://mpimg.cn/down.php/60fab5ff33f0b0fd88f099ae3be708bf.py",
-            "filterable": 1,
-            "quickSearch": 1,
-            "searchable": 1,
-            "type": 3
-        }, {
+        },{
             "key": "兄弟PY",
             "name": "👌兄弟丨[1080P]",
             "api": "https://mpimg.cn/down.php/b1cdcf76574a0cb24d5b937d46458cdf.py",
