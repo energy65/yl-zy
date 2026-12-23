@@ -350,15 +350,17 @@
             "quickSearch": 1,
             "searchable": 1,
             "type": 3
-        }, {
-            "key": "绮梦短剧 PY",
-            "name": "👌绮梦短剧丨[短剧]",
-            "api": "./绮梦短剧.py",
+        }, 
+        {
+            "key": "飞快TV.py",
+            "name": "👌飞快TV|[1080p]",
+            "api": "./飞快TV.py",
             "filterable": 1,
             "quickSearch": 1,
             "searchable": 1,
             "type": 3
-        }, {
+        },
+		{
             "key": "py_星辰4k",
             "name": "👌星辰4k|[1080p]",
             "type": 3,
