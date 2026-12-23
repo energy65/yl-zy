@@ -122,15 +122,7 @@
             "quickSearch": 1,
             "searchable": 1,
             "type": 3
-        }, {
-            "key": "猎手PY",
-            "name": "👌猎手丨[1080P]",
-            "api": "https://mpimg.cn/down.php/60fab5ff33f0b0fd88f099ae3be708bf.py",
-            "filterable": 1,
-            "quickSearch": 1,
-            "searchable": 1,
-            "type": 3
-        }, {
+        },{
             "key": "兄弟PY",
             "name": "👌兄弟丨[1080P]",
             "api": "./兄弟.py",
