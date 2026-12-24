@@ -495,10 +495,11 @@ class Spider(BaseSpider):
 
         header = {"User-Agent": self._ua or UA, "Referer": SITE + "/"}
         if (from_code in DIRECT_FROM or ".m3u8" in real_url or ".mp4" in real_url or real_url.endswith(".ts")):
-            return {"parse": 0, "playUrl": "", "url": real_url, "header": json.dumps(header, ensure_ascii=False)}
+            # header 必须是对象（FongMi/TVBox 播放结果规范），不能是 JSON 字符串
+            return {"parse": 0, "playUrl": "", "url": real_url, "header": header}
         # 需要解析的源（爱奇艺/腾讯/优酷等），走本站解析接口
         parse_url = "https://jiexi.dj991.com/?url=" + quote(real_url, safe="")
-        return {"parse": 1, "playUrl": "", "url": parse_url, "header": json.dumps(header, ensure_ascii=False)}
+        return {"parse": 1, "playUrl": "", "url": parse_url, "header": header}
 
     # ---------------- 辅助 ----------------
     @staticmethod

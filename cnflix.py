@@ -481,59 +481,70 @@ class Spider(BaseSpider):
         if not play_url.startswith("http"):
             play_url = self.BASE_URL + "/" + play_url.lstrip("/")
 
+        # header 必须是对象（FongMi/TVBox 播放结果规范），不能是 JSON 字符串
         play_headers = {
             "User-Agent": self.UA,
             "Referer": self.BASE_URL + "/",
-            "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
         }
 
         play_html = self.getHtml(play_url)
 
         if play_html:
-            pa_m = re.search(r'var\s+player_aaaa\s*=\s*({.*?});', play_html, re.S)
+            pa_m = re.search(r'var\s+player_aaaa\s*=\s*(\{.*?\})\s*</script>', play_html, re.S)
+            if not pa_m:
+                pa_m = re.search(r'var\s+player_aaaa\s*=\s*(\{.*?\});', play_html, re.S)
             if pa_m:
-                pa_str = pa_m.group(1)
+                pa_data = None
+                try:
+                    pa_data = json.loads(pa_m.group(1))
+                except Exception:
+                    pa_data = None
 
-                encrypt_m = re.search(r'"encrypt"\s*:\s*(\d+)', pa_str)
-                encrypt_val = int(encrypt_m.group(1)) if encrypt_m else 0
-
-                if encrypt_val == 2:
+                if isinstance(pa_data, dict):
+                    encrypt_val = int(pa_data.get("encrypt") or 0)
+                    raw_url = str(pa_data.get("url") or "")
+                    candidates = []
+                    if encrypt_val == 2 and raw_url:
+                        candidates.append(self._decode_video_url(raw_url))
+                    elif encrypt_val == 1 and raw_url:
+                        candidates.append(urllib.parse.unquote(raw_url))
+                    elif raw_url:
+                        candidates.append(raw_url)
+                    # 部分线路的 url 为空/异常时，尝试从 vod_play_url 取当前集地址
+                    if not any(candidates):
+                        vpu = str(pa_data.get("vod_play_url") or "")
+                        if "$" in vpu:
+                            ep_part = vpu.split("$", 1)[1].split("#")[0]
+                            candidates.append(self._decode_video_url(ep_part))
+                    for decoded_url in candidates:
+                        if decoded_url and decoded_url.startswith("http") and (".m3u8" in decoded_url or ".mp4" in decoded_url):
+                            return {
+                                "parse": 0,
+                                "playUrl": "",
+                                "url": decoded_url,
+                                "header": play_headers,
+                            }
+                else:
+                    pa_str = pa_m.group(1)
+                    encrypt_m = re.search(r'"encrypt"\s*:\s*(\d+)', pa_str)
+                    encrypt_val = int(encrypt_m.group(1)) if encrypt_m else 0
                     url_m = re.search(r'"url"\s*:\s*"([^"]*)"', pa_str)
                     if url_m:
                         encoded_url = url_m.group(1)
-                        decoded_url = self._decode_video_url(encoded_url)
+                        decoded_url = self._decode_video_url(encoded_url) if encrypt_val == 2 else encoded_url
                         if decoded_url and (".m3u8" in decoded_url or ".mp4" in decoded_url):
                             return {
-                                "url": decoded_url,
-                                "parse": "0",
-                                "header": json.dumps(play_headers),
+                                "parse": 0,
                                 "playUrl": "",
-                                "subtitle": "",
-                            }
-
-                play_url_m = re.search(r'"vod_play_url"\s*:\s*"([^"]*)"', pa_str)
-                if play_url_m:
-                    play_url_str = play_url_m.group(1)
-                    if "$" in play_url_str:
-                        ep_part = play_url_str.split("$", 1)[1]
-                        if "#" in ep_part:
-                            ep_part = ep_part.split("#")[0]
-                        decoded_url = self._decode_video_url(ep_part)
-                        if decoded_url and (".m3u8" in decoded_url or ".mp4" in decoded_url):
-                            return {
                                 "url": decoded_url,
-                                "parse": "0",
-                                "header": json.dumps(play_headers),
-                                "playUrl": "",
-                                "subtitle": "",
+                                "header": play_headers,
                             }
 
         return {
-            "url": play_url,
-            "parse": "1",
-            "header": json.dumps(play_headers),
+            "parse": 1,
             "playUrl": "",
-            "subtitle": "",
+            "url": play_url,
+            "header": play_headers,
         }
 
     def __jsEvalReturn(self):
