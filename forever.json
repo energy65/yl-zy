@@ -169,15 +169,7 @@
             "quickSearch": 1,
             "searchable": 1,
             "type": 3
-        }, {
-            "key": "星耀 PY",
-            "name": "星耀丨PY",
-            "api": "./星耀.py",
-            "filterable": 1,
-            "quickSearch": 1,
-            "searchable": 1,
-            "type": 3
-        }, {
+        },{
             "key": "奈飞电影",
             "name": "奈飞电影[1080P]",
             "type": 3,
