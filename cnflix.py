@@ -140,17 +140,31 @@ class Spider(BaseSpider):
         items = []
         seen = set()
 
-        # Search page structure:
-        # <a href="/detail/{id}/" target="_blank" class="vod-link br b-b">
-        #   <img src="/upload/vod/..." class="vod-img ..." />
-        #   ... other spans ...
-        #   <div class="vod-center">
-        #     <span class="vod-title" title="...">...</span>
-        #   </div>
-        # </a>
+        # 新版搜索页：<div class="search-box ...">
+        #   <a class="public-list-exp" href="/detail/{id}/"> ... data-original="..." ... </a>
+        #   <div class="right ..."><div class="thumb-txt ...">片名</div> ...
+        for m in re.finditer(r'<a[^>]*class="[^"]*public-list-exp[^"]*"[^>]*href="[^"]*/detail/(\d+)/?[^"]*"[^>]*>', html):
+            vid = m.group(1)
+            if vid in seen:
+                continue
+            seen.add(vid)
+            seg = html[max(0, m.start() - 400):m.end() + 2500]
+            title_m = re.search(r'class="[^"]*thumb-txt[^"]*"[^>]*>([^<]*)', seg)
+            img_m = re.search(r'data-original="([^"]*)"', seg)
+            rem_m = re.search(r'class="[^"]*public-list-prb[^"]*"[^>]*>([^<]*)', seg)
+            title = self.clean(title_m.group(1)) if title_m else ""
+            if not title:
+                continue
+            items.append({
+                "vod_id": vid,
+                "vod_name": title,
+                "vod_pic": self._getImgSrc(img_m.group(1)) if img_m else "",
+                "vod_remarks": self.clean(rem_m.group(1)) if rem_m else "",
+            })
+        if items:
+            return items
 
-        # Find all /detail/ links that have vod-link class (属性顺序不确定)
-        # Use a simpler approach: find href first, then verify class
+        # 旧版搜索页结构
         a_pattern = r'<a[^>]*href="([^"]*/detail/(\d+)/)"[^>]*class="[^"]*vod-link[^"]*"[^>]*>(.*?)</a>'
 
         for m in re.finditer(a_pattern, html, re.S):
@@ -229,6 +243,102 @@ class Spider(BaseSpider):
         except Exception:
             return result
 
+    @staticmethod
+    def _clean_source_name(name):
+        name = html_mod.unescape(str(name or ""))
+        name = name.replace("\u00a0", " ").strip()
+        # 去掉下拉框/标签里的数量后缀，如「西瓜资源（2）」
+        name = re.sub(r"\s*[（(]\s*\d+\s*[）)]\s*$", "", name)
+        name = re.sub(r"<[^>]+>", "", name).strip()
+        return name
+
+    @staticmethod
+    def _eps_from_block(block):
+        """解析单个线路的分集块，去重仅限本线路内部"""
+        eps = []
+        seen = set()
+        for m in re.finditer(r'<a[^>]*href="(/play/([^"]+))"[^>]*>([^<]*)</a>', block):
+            ep_path, ep_id, ep_name = m.group(1), m.group(2), m.group(3)
+            if ep_path in seen:
+                continue
+            seen.add(ep_path)
+            name = ep_name.strip() or ep_id
+            eps.append("%s$%s%s" % (name, Spider.BASE_URL, ep_path))
+        return eps
+
+    def _parse_play_sources(self, html, vid):
+        """按线路分组返回 (froms, urls)，避免把多个线路的分集混成一条轨道"""
+        froms = []
+        urls = []
+
+        # 新版页面：#y-srcdrop 下拉框 / .y-srcdrop-w 滑块的线路名，
+        # 与 .anthology-list-play 分集块一一对应
+        src_names = []
+        sel = re.search(r'<select[^>]*id="y-srcdrop"[^>]*>([\s\S]*?)</select>', html)
+        if sel:
+            src_names = [self._clean_source_name(x) for x in re.findall(r'<option>([^<]+)</option>', sel.group(1))]
+            src_names = [x for x in src_names if x]
+        if not src_names:
+            drop = re.search(r'class="[^"]*y-srcdrop-w[^"]*"[^>]*>([\s\S]*?)</div>\s*</div>', html)
+            if drop:
+                src_names = [self._clean_source_name(x) for x in re.findall(
+                    r'<a[^>]*class="[^"]*swiper-slide[^"]*"[^>]*>\s*<i[^>]*>[^<]*</i>\s*(?:&nbsp;|\u00a0)?\s*([^<]+)',
+                    drop.group(1))]
+                src_names = [x for x in src_names if x]
+
+        blocks = re.findall(r'<ul[^>]*class="[^"]*anthology-list-play[^"]*"[^>]*>([\s\S]*?)</ul>', html)
+        if blocks:
+            for i, block in enumerate(blocks):
+                eps = self._eps_from_block(block)
+                if not eps:
+                    continue
+                if i < len(src_names):
+                    name = src_names[i]
+                elif len(src_names) == 1:
+                    name = src_names[0]
+                else:
+                    name = f"线路{i + 1}"
+                froms.append(name)
+                urls.append("#".join(eps))
+            if froms:
+                return froms, urls
+
+        # 旧版页面：play_source_tab + content_playlist 一一对应
+        source_tabs = re.findall(r'<div[^>]*class="[^"]*play_source_tab[^"]*"[^>]*>(.*?)</div>', html, re.DOTALL)
+        playlists = re.findall(r'<ul[^>]*class="[^"]*content_playlist[^"]*"[^>]*>(.*?)</ul>', html, re.DOTALL)
+        if source_tabs and playlists:
+            for si, (tab_html, list_html) in enumerate(zip(source_tabs, playlists)):
+                eps = self._eps_from_block(list_html)
+                if not eps:
+                    continue
+                tab_names = re.findall(r'<a[^>]*>([^<]+)</a>', tab_html)
+                source_name = self._clean_source_name(tab_names[0]) if tab_names else f"线路{si + 1}"
+                froms.append(source_name or f"线路{si + 1}")
+                urls.append("#".join(eps))
+            if froms:
+                return froms, urls
+
+        # 兜底：按 sid 分组所有 /play/ 链接，保证不同线路不会被混在一条轨道
+        grouped = {}
+        order = []
+        for m in re.finditer(r'<a[^>]*href="(/play/([^"]+))"[^>]*>([^<]*)</a>', html):
+            ep_path = m.group(1)
+            sid = ep_path.split("-")[1] if "-" in ep_path else "1"
+            if sid not in grouped:
+                grouped[sid] = []
+                order.append(sid)
+            ep_name = self.clean(m.group(3)) if m.group(3).strip() else (m.group(2).split("-")[-1].rstrip("/"))
+            item = "%s$%s%s" % (ep_name, self.BASE_URL, ep_path)
+            if item not in grouped[sid]:
+                grouped[sid].append(item)
+        for i, sid in enumerate(order):
+            name = src_names[i] if i < len(src_names) else f"线路{i + 1}"
+            froms.append(name)
+            urls.append("#".join(grouped[sid]))
+        if froms:
+            return froms, urls
+        return ["高清线路"], [f"播放${self.BASE_URL}/play/{vid}-1-1/"]
+
     def detailContent(self, ids):
         result = {"list": []}
         vid = ids[0] if isinstance(ids, list) and ids else ids
@@ -279,9 +389,17 @@ class Spider(BaseSpider):
         vod["vod_class"] = vod_class
 
         vod_year = ""
-        year_m = re.search(r'(\d{4})', html[:5000])
+        year_m = (re.search(r'年份[：:]</em>\s*(\d{4})', html)
+                  or re.search(r'年份[：:]</span>\s*(\d{4})', html)
+                  or re.search(r'class="[^"]*year[^"]*"[^>]*>\s*(\d{4})\s*<', html))
         if year_m:
             vod_year = year_m.group(1)
+        else:
+            # 避免误取页面顶部统计数字（如 Trafficstars 的 75451 -> 7545）
+            clean_head = re.sub(r'name="Trafficstars"\s+content="\s*\d+', '', html[:5000])
+            year_m = re.search(r'(?<!\d)(19\d{2}|20\d{2})(?!\d)', clean_head)
+            if year_m:
+                vod_year = year_m.group(1)
         vod["vod_year"] = vod_year
 
         vod_area = ""
@@ -310,41 +428,9 @@ class Spider(BaseSpider):
                 vod_director = self.clean(director_m.group(1))
         vod["vod_director"] = vod_director
 
-        play_groups = []
-        seen_eps = set()
-
-        source_tabs = re.findall(r'<div[^>]*class="[^"]*play_source_tab[^"]*"[^>]*>(.*?)</div>', html, re.DOTALL)
-        playlists = re.findall(r'<ul[^>]*class="[^"]*content_playlist[^"]*"[^>]*>(.*?)</ul>', html, re.DOTALL)
-
-        if source_tabs and playlists:
-            for si, (tab_html, list_html) in enumerate(zip(source_tabs, playlists)):
-                source_name = f"线路{si + 1}"
-                tab_names = re.findall(r'<a[^>]*>([^<]+)</a>', tab_html)
-                if tab_names:
-                    source_name = self.clean(tab_names[0])
-
-                eps = re.findall(r'<a[^>]*href="(/play/([^"]+))"[^>]*>([^<]*)</a>', list_html)
-                for ep_path, ep_id, ep_name in eps:
-                    if ep_id in seen_eps:
-                        continue
-                    seen_eps.add(ep_id)
-                    ep_name_clean = self.clean(ep_name) if ep_name.strip() else f"集{len(seen_eps)}"
-                    full_url = f"{self.BASE_URL}{ep_path}"
-                    play_groups.append(f"{ep_name_clean}${full_url}")
-
-        if not play_groups:
-            for m in re.finditer(r'<a[^>]*href="(/play/([^"]+))"[^>]*>([^<]*)</a>', html):
-                ep_path = m.group(1)
-                ep_id = m.group(2)
-                ep_name = self.clean(m.group(3)) if m.group(3).strip() else f"集{len(seen_eps) + 1}"
-                if ep_id in seen_eps:
-                    continue
-                seen_eps.add(ep_id)
-                full_url = f"{self.BASE_URL}{ep_path}"
-                play_groups.append(f"{ep_name}${full_url}")
-
-        vod["vod_play_from"] = "高清线路"
-        vod["vod_play_url"] = "#".join(play_groups) if play_groups else f"播放${self.BASE_URL}/play/{vid}-1-1/"
+        froms, urls = self._parse_play_sources(html, vid)
+        vod["vod_play_from"] = "$$$".join(froms) if froms else "高清线路"
+        vod["vod_play_url"] = "$$$".join(urls) if urls else f"播放${self.BASE_URL}/play/{vid}-1-1/"
 
         wechat_info = self._get_wechat_info()
         if vod_content:
@@ -362,18 +448,21 @@ class Spider(BaseSpider):
         result = {"list": [], "page": str(pg), "pagecount": "1", "total": "0"}
         try:
             encoded_key = urllib.parse.quote(key)
-            search_url = f"{self.BASE_URL}/vodsearch/-------------.html?wd={encoded_key}"
-
-            html = self.getHtml(search_url)
-            if html and len(html) > 500:
-                videos = self._extract_search_items(html)
-                if videos:
-                    kw_lower = key.lower()
-                    filtered = [v for v in videos if kw_lower in v.get("vod_name", "").lower()]
-                    result["list"] = filtered if filtered else videos
-                    result["pagecount"] = "1"
-                    result["total"] = str(len(result["list"]))
-                    return result
+            search_urls = [
+                f"{self.BASE_URL}/vodsearch/{encoded_key}-------------.html",
+                f"{self.BASE_URL}/vodsearch/-------------.html?wd={encoded_key}",
+            ]
+            for search_url in search_urls:
+                html = self.getHtml(search_url)
+                if html and len(html) > 500:
+                    videos = self._extract_search_items(html)
+                    if videos:
+                        kw_lower = key.lower()
+                        filtered = [v for v in videos if kw_lower in v.get("vod_name", "").lower()]
+                        result["list"] = filtered if filtered else videos
+                        result["pagecount"] = "1"
+                        result["total"] = str(len(result["list"]))
+                        return result
 
             return result
         except Exception:
