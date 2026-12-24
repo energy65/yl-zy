@@ -56,7 +56,7 @@
             "quickSearch": 1,
             "searchable": 1,
             "type": 3
-        },{
+        }, {
             "key": "葵花影视网 PY",
             "name": "葵花影视网丨[1080P]",
             "api": "./葵花影视网.py",
@@ -91,17 +91,25 @@
             "filterable": 1,
             "playerType": 2
         }, {
-            "key": "真狼 PY",
-            "name": "真狼丨[1080P]",
-            "api": "./真狼.py",
+            "key": "袋鼠PY",
+            "name": "👌袋鼠丨[1080P]",
+            "api": "./袋鼠.py",
             "filterable": 1,
             "quickSearch": 1,
             "searchable": 1,
             "type": 3
         }, {
-            "key": "weishi PY",
-            "name": "weishi丨[1080P]",
-            "api": "./weishi.py",
+            "key": "飞快TV.py",
+            "name": "👌飞快TV|[1080p]",
+            "api": "./飞快TV.py",
+            "filterable": 1,
+            "quickSearch": 1,
+            "searchable": 1,
+            "type": 3
+        }, {
+            "key": "蓝光影视网 PY",
+            "name": "👌蓝光影视网丨[1080P]",
+            "api": "./蓝光影视网.py",
             "filterable": 1,
             "quickSearch": 1,
             "searchable": 1,
@@ -122,26 +130,10 @@
             "quickSearch": 1,
             "searchable": 1,
             "type": 3
-        },{
+        }, {
             "key": "兄弟PY",
             "name": "👌兄弟丨[1080P]",
             "api": "./兄弟.py",
-            "filterable": 1,
-            "quickSearch": 1,
-            "searchable": 1,
-            "type": 3
-        }, {
-            "key": "libvioPY",
-            "name": "👌libvio丨[1080P]",
-            "api": "./libvio.py",
-            "filterable": 1,
-            "quickSearch": 1,
-            "searchable": 1,
-            "type": 3
-        }, {
-            "key": "novip PY",
-            "name": "👌novip丨[1080P]",
-            "api": "./novip.py",
             "filterable": 1,
             "quickSearch": 1,
             "searchable": 1,
