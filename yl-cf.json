@@ -350,7 +350,61 @@
             "quickSearch": 1,
             "searchable": 1,
             "type": 3
-        }, {
+        }, 
+		        {
+            "key": "wzbygdst02",
+            "name": "星空影视",
+            "type": 3,
+            "api": "csp_XBPQ",
+            "searchable": 1,
+            "quickSearch": 1,
+            "filterable": 1,
+            "ext": {
+                "主页url": "https://www.jiansudai.cn",
+                "嗅探词": "m3u8",
+                "分类url": "https://www.jiansudai.cn/vodtype/{cateId}/page/{catePg}.html",
+                "分类": "电影$1#动作片$6#喜剧片$7#爱情片$8#科幻片$9#恐怖片$10#剧情片$11#战争片$12#纪录片$24#香港电影$44#电视剧$2#国产剧$13#香港剧$14#台湾剧$15#日本剧$16#泰国剧$20#韩国剧$21#欧美剧$22#海外剧$23#综艺$3#大陆综艺$25#港台综艺$26#日韩综艺$27#欧美综艺$28#动漫$4#国产动漫$29#日韩动漫$30#港台动漫$31#欧美动漫$32#有声动漫$33",
+                "数组": "class=\"post-list video-list feaimg&&</article>",
+                "标题": ">&&</a>",
+                "图片": "data-original=\"&&\"",
+                "链接": "href=\"&&\"",
+                "播放数组": "class=\"col-xs-4 col-sm-3 col-md-2 ewave-playlist-item&&</li>",
+                "播放标题": ">&&</a>",
+                "播放链接": "href=\"&&\"",
+                "搜索数组": "class=\"block-image feaimg&&</a>",
+                "搜索图片": "data-original=\"&&\"",
+                "搜索标题": "title=\"&&\"",
+                "搜索链接": "href=\"&&\""
+            }
+        },
+		{
+  "key": "zzhzgt",
+  "name": "辉煌影视",
+  "type": 3,
+  "api": "csp_XBPQ",
+  "searchable": 1,
+  "quickSearch": 1,
+  "filterable": 1,
+  "ext": {
+    "主页url": "https://zzhzgt.com",
+    "嗅探词": ".m3u8#.mp4",
+    "分类url": "https://zzhzgt.com/vodtype/{cateId}-{catePg}.html",
+    "分类": "电影$1#电视剧$2#综艺$3#动漫$4#短剧$20#动画片$36#动作电影$6#喜剧电影$7#爱情电影$8#科幻电影$9#恐怖电影$10#剧情电影$11#战争电影$12#纪录电影$21#动漫电影$26#国产剧$13#香港剧$14#台湾剧$15#日本剧$16#韩国剧$22#泰国剧$23#欧美剧$24#海外剧$25#大陆综艺$27#日韩综艺$28#港台综艺$29#欧美综艺$30#国产动漫$31#日韩动漫$32#港台动漫$33",
+    "数组": "class=\"ewave-vodlist__box&&</div>",
+    "标题": "title=\"&&\"",
+    "图片": "data-original=\"&&\"",
+    "链接": "href=\"&&\"",
+    "播放数组": "class=\"ewave-content__playlist clearfix column8 overflow&&</ul>",
+    "播放列表": "<a&&</a>",
+    "播放标题": ">&&",
+    "播放链接": "href=\"&&\"",
+    "搜索数组": "class=\"thumb&&</div>",
+    "搜索图片": "data-original=\"&&\"",
+    "搜索标题": "title=\"&&\"",
+    "搜索链接": "href=\"&&\""
+  }
+},
+		{
             "key": "py_星辰4k",
             "name": "👌星辰4k|[1080p]",
             "type": 3,
