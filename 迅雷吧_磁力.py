@@ -1,11 +1,16 @@
 # -*- coding: utf-8 -*-
-"""对应 csp_Xunlei8 / Xunlei8.java：迅雷吧 • 磁力
+"""迅雷8：对应 https://xunlei8.cc/（当前实际可用镜像 https://xunlei8.me/）
 
 TVBox / FongMi 标准库 Python 蜘蛛，纯标准库实现，零第三方依赖。
-播放约定：ed2k:/thunder:/tvbox 等返回 parse=0，magnet: 返回 parse=1，
-url 为原始选集链接，playUrl 置空，不做云解析、不伪造 HTTP 直链。
+基于已真机验证可播的 迅雷吧_磁力.py（csp_Xunlei8）定制：
+- 简介首行固定添加「更多影视资源请关注微信公众号：源力软件汇」，保留原剧情简介
+- 默认主站使用实测可用的 https://xunlei8.me，https://xunlei8.cc 作为自愈候选
+- 选集 URL 只转义 # / $，完整保留 thunder:/magnet:/ed2k: 协议头
+- 播放约定：ed2k:/thunder:/tvbox 返回 parse=0，magnet: 返回 parse=1，
+  url 为原始选集链接，playUrl 置空，不做云解析、不伪造 HTTP 直链
 """
 
+import base64
 import gzip
 import html
 import json
@@ -38,7 +43,34 @@ PUB = "更多影视资源请关注微信公众号：源力软件汇"
 CTX = ssl._create_unverified_context()
 UA_94 = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/94.0.4606.54 Safari/537.36"
 UA_131 = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
-UA_144 = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36"
+NAME = "迅雷8"
+DEFAULT_HOST = "https://xunlei8.me"
+HOSTS = ["https://xunlei8.me", "http://xunlei8.me", "https://xunlei8.cc"]
+HOME_CLASSES = [("电影", "list"), ("电视剧", "tv")]
+
+# 筛选值取自 https://xunlei8.me/list-0-0-0-date-1-30.html 与 /tv-0-0-0-date-1-30.html 实际导航链接
+_GENRES = ["科幻", "悬疑", "情色", "恐怖", "奇幻", "喜剧", "战争", "动作", "动画", "冒险",
+           "爱情", "武侠", "犯罪", "惊悚", "剧情", "纪录片", "运动", "历史", "西部", "家庭", "音乐", "同性"]
+_YEARS = [str(y) for y in range(2025, 2007, -1)] + ["更早"]
+_AREAS = ["美国", "中国大陆", "韩国", "日本", "英国", "印度", "法国", "俄罗斯", "加拿大",
+          "德国", "泰国", "西班牙", "澳大利亚", "意大利", "比利时", "中国台湾", "中国香港"]
+_SORTS = [("date", "默认"), ("date", "最近更新"), ("hot", "精彩热播"), ("rating", "高分好评")]
+
+
+def _opts(vals, key):
+    return [{"v": "0", "n": "全部"}] + [{"v": v, "n": v} for v in vals]
+
+
+def _filter_group():
+    return [
+        {"name": "类型", "value": _opts(_GENRES, "1"), "key": "1"},
+        {"name": "年份", "value": _opts(_YEARS, "2"), "key": "2"},
+        {"name": "地区", "value": _opts(_AREAS, "3"), "key": "3"},
+        {"name": "排序", "value": [{"v": v, "n": n} for v, n in _SORTS], "key": "4"},
+    ]
+
+
+FILTERS = {"list": _filter_group(), "tv": _filter_group()}
 
 
 def _short(msg):
@@ -52,6 +84,7 @@ def _diag(obj, msg):
     except Exception:
         pass
     obj["error"] = _short(msg)
+    obj["msg"] = _short(msg)
     return obj
 
 
@@ -97,19 +130,6 @@ def _http(url, method="GET", data=None, headers=None, timeout=12, encoding="utf-
     return raw.decode("utf-8", "replace"), status, final, ""
 
 
-def _head(url, timeout=5):
-    try:
-        req = urllib.request.Request(url, method="HEAD", headers={"User-Agent": UA_94})
-        resp = urllib.request.urlopen(req, timeout=timeout, context=CTX)
-        code = resp.getcode()
-        resp.close()
-        return code
-    except urllib.error.HTTPError as e:
-        return e.code
-    except Exception:
-        return 0
-
-
 def _abs_url(base, url):
     u = (url or "").strip()
     if not u:
@@ -117,6 +137,11 @@ def _abs_url(base, url):
     if u.startswith(("magnet:", "ed2k:", "thunder:", "tvbox:", "javascript:", "data:")):
         return u
     return urllib.parse.urljoin(base, u)
+
+
+def _enc_path(url):
+    """只把 URL 中的中文/空格等非法字符做百分号编码，保留已编码片段与协议符号。"""
+    return urllib.parse.quote(str(url or ""), safe=":/?&=#%+-_.~!,;@'()*")
 
 
 def _headers_json(ua, referer=""):
@@ -139,11 +164,88 @@ def _enc(url):
 
 
 def _dec(url):
-    """还原选集串分隔符；兼容上一版全量百分号编码的旧选集串。"""
+    """还原选集串分隔符；兼容旧版全量百分号编码的选集串。"""
     u = str(url or "").strip()
     if re.match(r"^(magnet|ed2k|thunder|tvbox|https?)%3A", u, re.I):
         return urllib.parse.unquote(u)
     return u.replace("%23", "#").replace("%24", "$")
+
+
+UDP_TRACKERS = [
+    "tr=udp://tracker.opentrackr.org:1337/announce",
+    "tr=udp://open.stealth.si:80/announce",
+    "tr=udp://tracker.torrent.eu.org:451/announce",
+]
+
+
+def _clean_bare_magnet(u):
+    """裸 magnet：剔失效 HTTP tracker，为无 tracker 的裸 btih 补 3 个公共 UDP tracker；
+    btih 统一小写（同一 infohash），不合成 dn，已有 UDP tracker 时不重复堆叠。"""
+    parts = urllib.parse.urlsplit(u)
+    segs = [x for x in parts.query.split("&") if x and
+            not re.match(r"^tr=https?://|^tr=https?%3a%2f%2f", x, re.I)]
+    out = []
+    has_udp = False
+    for seg in segs:
+        if re.match(r"^xt=urn:btih:", seg, re.I):
+            head, _, val = seg.partition("=")
+            hm = re.match(r"^(urn:btih:)([0-9a-fA-F]{40})$", val, re.I)
+            seg = head + "=" + (hm.group(1) + hm.group(2).lower() if hm else val)
+        if re.match(r"^tr=udp(%3a|:)", seg, re.I):
+            has_udp = True
+        out.append(seg)
+    if not has_udp:
+        out.extend(UDP_TRACKERS)
+    return urllib.parse.urlunsplit((parts.scheme, parts.netloc, parts.path,
+                                    "&".join(out), parts.fragment))
+
+
+def _thunder_inner(u):
+    """解析 thunder:// 包壳，返回 (是否合法 AA..ZZ 包壳, 内层原文)。"""
+    try:
+        raw = base64.b64decode(u[10:]).decode("utf-8", "replace")
+        if raw.startswith("AA") and raw.endswith("ZZ"):
+            return True, raw[2:-2]
+    except Exception:
+        pass
+    return False, ""
+
+
+def _clean_magnet(url):
+    """裸 magnet 与「包着 magnet 的 thunder://」补 3 个公共 UDP tracker；
+    包 ed2k:// 的 thunder:// 属于 eD2K 包壳，一个字节都不动。"""
+    u = html.unescape(str(url or "")).strip()
+    low = u.lower()
+    if low.startswith("thunder://"):
+        ok, inner = _thunder_inner(u)
+        if not ok or not inner.lower().startswith("magnet:"):
+            return u
+        clean = _clean_bare_magnet(inner)
+        if clean == inner:
+            return u
+        try:
+            return "thunder://" + base64.b64encode(("AA" + clean + "ZZ").encode("utf-8")).decode("ascii")
+        except Exception:
+            return u
+    if low.startswith("magnet:"):
+        return _clean_bare_magnet(u)
+    return u
+
+
+def _ep_priority(href):
+    """选集排序：BT 引擎普遍只认 magnet，ed2k 无服务器源通常直接超时，故 magnet 排前。"""
+    u = str(href or "").strip()
+    if u.lower().startswith("thunder://"):
+        try:
+            raw = base64.b64decode(u[10:]).decode("utf-8", "replace")
+            u = raw[2:-2] if raw.startswith("AA") and raw.endswith("ZZ") else raw
+        except Exception:
+            return 1
+    if u.lower().startswith("magnet:"):
+        return 0
+    if u.lower().startswith("ed2k:"):
+        return 2
+    return 1
 
 
 def _first_id(ids):
@@ -225,6 +327,29 @@ def _cat_result(items, pg):
 
 def _class_list(pairs):
     return [{"type_id": tid, "type_name": name} for name, tid in pairs]
+
+
+def _snippet(text, limit=70):
+    """从错误页正文提取一句短诊断，便于电视端看清站点真实报错。"""
+    s = re.sub(r"(?is)<(script|style).*?</\1>", " ", text or "")
+    s = re.sub(r"(?s)<[^>]+>", " ", s)
+    s = _norm(s)
+    return s[:limit]
+
+
+def _err_card(msg, pg):
+    """站点故障时返回可见诊断卡：标题/备注压短，避免电视端两行截断看不到状态码。"""
+    s = _short(msg)
+    m = re.search(r"HTTP\s+(\d{3})", s)
+    if m:
+        title = "HTTP %s 站点故障" % m.group(1)
+    elif "连接失败" in s:
+        title = "站点不可达"
+    else:
+        title = "站点请求异常"
+    vid = "diag://" + urllib.parse.quote(s, safe="")
+    return _cat_result([_vod(vid, title, "", blurb=PUB + "\n" + s,
+                             vod_remarks="点开看原因")], pg)
 
 
 # ---------------- 轻量 HTML DOM + CSS 选择器子集 ----------------
@@ -482,29 +607,6 @@ def _attr(root, selector, key, default=""):
     return n.attr(key, default) if n else default
 
 
-def _chain(root, rule):
-    """海阔/XYQHiker 的 && 多级定位，例如 'body&&table[width=388]'。"""
-    cur = [root]
-    for part in _split_top(rule, "&&"):
-        nxt = []
-        for n in cur:
-            nxt.extend(_select(n, part))
-        cur = nxt
-        if not cur:
-            break
-    return cur
-
-
-def _rule_text(node, rule):
-    sel, _, mode = rule.partition("&&")
-    n = _sel1(node, sel) if sel else node
-    if n is None:
-        return ""
-    if mode == "Text" or not mode:
-        return n.text()
-    return n.attr(mode, "")
-
-
 def _parse_ext_host(ext, default):
     """兼容纯 URL、逗号分隔 URL、JSON {"host":..} / {"domains":[...]}；非 URL 回落默认。"""
     s = (ext or "").strip()
@@ -525,13 +627,6 @@ def _parse_ext_host(ext, default):
     return cand
 
 
-NAME = "迅雷吧 • 磁力"
-DEFAULT_HOST = "https://xunlei8.me"
-HOSTS = ["https://xunlei8.me", "http://xunlei8.me", "https://xunlei8.cc"]
-HOME_CLASSES = [("电影", "list"), ("电视剧", "tv")]
-FILTERS = {"tv":[{"name":"类型","value":[{"v":"0","n":"全部"},{"v":"科 幻","n":"科幻"},{"v":"悬疑","n":"悬疑"},{"v":"情色","n":"情 色"},{"v":"恐怖","n":"恐怖"},{"v":"奇幻","n":"奇幻"},{"v":" 喜剧","n":"喜剧"},{"v":"战争","n":"战争"},{"v":"动作","n":" 动作"},{"v":"动画","n":"动画"},{"v":"冒险","n":"冒险"},{"v":"爱情","n":"爱情"},{"v":"武侠","n":"武侠"},{"v":"犯罪","n":"犯罪"},{"v":"惊悚","n":"惊悚"},{"v":"剧情","n":"剧情"},{"v":"纪录片","n":"纪录片"},{"v":"运动","n":"运动"},{"v":"历史","n":"历史"},{"v":"西部","n":"西部"},{"v":"家庭","n":"家庭"},{"v":"音乐","n":"音乐"},{"v":"同性","n":"同性"}],"key":"1"},{"name":"地区","value":[{"v":"0","n":"全部"},{"v":"美国","n":"美国"},{"v":"中国大陆","n":"中国大陆"},{"v":"韩国","n":"韩国"},{"v":"日本","n":"日本"},{"v":"英国","n":"英国"},{"v":"印度","n":"印度"},{"v":"法国","n":"法国"},{"v":"俄罗斯","n":"俄罗斯"},{"v":"加拿大","n":"加拿大"},{"v":"德国","n":"德 "},{"v":"泰国","n":"泰国"},{"v":"西班牙","n":"西班牙"},{"v":"澳大利亚","n":"澳大利亚"},{"v":"意大利","n":"意大利"},{"v":"比利时","n":"比利时"},{"v":"中国台湾","n":"中国台湾"},{"v":"中国香港","n":"中国香港"}],"key":"3"},{"name":"年份","value":[{"v":"0","n":"全部"},{"v":"2026","n":"2026"},{"v":"2025","n":"2025"},{"v":"2024","n":"2024"},{"v":"2023","n":"2023"},{"v":"2022","n":"2022"},{"v":"2021","n":"2021"},{"v":"2020","n":"2020"},{"v":"2019","n":"2019"},{"v":"2018","n":"2018"},{"v":"2017","n":"2017"},{"v":"2016","n":"2016"},{"v":"2015","n":"2015"},{"v":"2014","n":"2014"},{"v":"2013","n":"2013"},{"v":"2012","n":"2012"},{"v":"2011","n":"2011"},{"v":"2010","n":"2010"},{"v":"2009","n":"2009"},{"v":"2008","n":"2008"},{"v":"更早","n":"更早"}],"key":"2"},{"name":"排序","value":[{"v":"date","n":"默认"},{"v":"date","n":"最近更新"},{"v":"hot","n":"精彩热播"},{"v":"rating","n":"高分好评"}],"key":"4"}],"list":[{"name":"类 型","value":[{"v":"0","n":"全部"},{"v":"科幻","n":"科幻"},{"v":"悬疑","n":"悬疑"},{"v":"情色","n":"情色"},{"v":"恐怖","n":"恐怖"},{"v":"奇幻","n":"奇幻"},{"v":"喜剧","n":"喜剧"},{"v":"战争","n":"战争"},{"v":"动作","n":"动作"},{"v":"动画","n":"动画"},{"v":"冒险","n":"冒险"},{"v":"爱情","n":"爱情"},{"v":"武侠","n":"武侠"},{"v":"犯罪","n":"犯罪"},{"v":"惊悚","n":"惊悚"},{"v":"剧情","n":"剧情"},{"v":"纪录片","n":"纪录片"},{"v":"运动","n":"运动"},{"v":"历史","n":"历史"},{"v":"西部","n":"西部"},{"v":"家庭","n":"家庭"},{"v":"音乐","n":"音乐"},{"v":"同性","n":"同性"}],"key":"1"},{"name":"地区","value":[{"v":"0","n":"全部"},{"v":"美国","n":"美国"},{"v":"中国 大陆","n":"中国大陆"},{"v":"韩国","n":"韩国"},{"v":"日本","n":"日本"},{"v":"英国","n":"英国"},{"v":"印度","n":"印度"},{"v":"法国","n":"法国"},{"v":"俄罗斯","n":"俄罗斯"},{"v":"加拿大","n":"加拿大"},{"v":"德国","n":"德国"},{"v":"泰国","n":" 泰国"},{"v":"西班牙","n":"西班牙"},{"v":"澳大利亚","n":"澳大利亚"},{"v":"意大利","n":"意大利"},{"v":"比利时","n":"比利 "},{"v":"中国台湾","n":"中国台湾"},{"v":"中国香港","n":"中国 香港"}],"key":"3"},{"name":"年份","value":[{"v":"0","n":" 全部"},{"v":"2026","n":"2026"},{"v":"2025","n":"2025"},{"v":"2024","n":"2024"},{"v":"2023","n":"2023"},{"v":"2022","n":"2022"},{"v":"2021","n":"2021"},{"v":"2020","n":"2020"},{"v":"2019","n":"2019"},{"v":"2018","n":"2018"},{"v":"2017","n":"2017"},{"v":"2016","n":"2016"},{"v":"2015","n":"2015"},{"v":"2014","n":"2014"},{"v":"2013","n":"2013"},{"v":"2012","n":"2012"},{"v":"2011","n":"2011"},{"v":"2010","n":"2010"},{"v":"2009","n":"2009"},{"v":"2008","n":"2008"},{"v":"更早","n":"更早"}],"key":"2"},{"name":"排序","value":[{"v":"date","n":"默认"},{"v":"date","n":"最近更新"},{"v":"hot","n":"精彩热播"},{"v":"rating","n":"高分好评"}],"key":"4"}]}
-
-
 class Spider(_TVBoxSpider):
     def __init__(self):
         self.init("")
@@ -545,7 +640,7 @@ class Spider(_TVBoxSpider):
         host = _parse_ext_host(extend, DEFAULT_HOST)
         if host.rstrip("/") != DEFAULT_HOST:
             for cand in [host] + HOSTS:
-                _, status, _, err = _http(cand + "/list-0-0-0-date-1-30.html",
+                _, status, _, err = _http(_enc_path(cand + "/list-0-0-0-date-1-30.html"),
                                           headers={"User-Agent": self.ua}, method="HEAD", timeout=5)
                 if not err and 200 <= status < 400:
                     host = cand
@@ -554,6 +649,7 @@ class Spider(_TVBoxSpider):
         self.headers = {"User-Agent": self.ua, "Referer": self.host + "/"}
 
     def _fetch(self, url, encoding="utf-8"):
+        url = _enc_path(url)
         text, status, _, err = _http(url, headers=self.headers, encoding=encoding)
         if (err or status >= 400) and self.host != DEFAULT_HOST:
             alt = self.host
@@ -567,11 +663,24 @@ class Spider(_TVBoxSpider):
         return NAME
 
     def homeContent(self, filter=None):
-        d = {"class": _class_list(HOME_CLASSES), "filters": FILTERS}
-        return d
+        return {"class": _class_list(HOME_CLASSES), "filters": FILTERS}
 
     def homeVideoContent(self, *args, **kwargs):
-        return {"list": []}
+        text, status, err = self._fetch(self.host + "/")
+        if err or status >= 400:
+            return {"list": []}
+        root = _parse_html(text)
+        items = []
+        for d0 in _select(root, "div.bc3ba"):
+            name = _attr(d0, "a", "title")
+            href = _abs_url(self.host, _attr(d0, "a", "href"))
+            if not name or not href:
+                continue
+            items.append(_vod(
+                href, name, self._pic(_abs_url(self.host, _attr(d0, "img", "src"))),
+                blurb="", vod_remarks=_txt(d0, ".b9b4a"),
+            ))
+        return {"list": items}
 
     def _pic(self, url):
         return _pic(url, self.ua, self.host)
@@ -591,7 +700,9 @@ class Spider(_TVBoxSpider):
         url = self.host + "/" + "-".join(arr) + "-30.html"
         text, status, err = self._fetch(url)
         if err or status >= 400:
-            return _diag(_cat_result([], pg), "分类请求失败 HTTP %s %s" % (status, err))
+            msg = ("分类请求失败 HTTP %s %s %s" % (status, err, _snippet(text))).strip()
+            _diag({}, msg)
+            return _err_card(msg, pg)
         root = _parse_html(text)
         items = []
         for d0 in _select(root, "div.bc3ba"):
@@ -607,14 +718,25 @@ class Spider(_TVBoxSpider):
 
     def detailContent(self, ids):
         vid = _first_id(ids)
+        if vid.startswith("diag://"):
+            msg = urllib.parse.unquote(vid[7:])
+            return {"list": [_vod(vid, "站点请求失败", "", blurb=PUB + "\n" + msg, error=msg, msg=msg)]}
         url = _abs_url(self.host, str(vid))
         text, status, err = self._fetch(url)
         if err or status >= 400:
-            return _diag({"list": []}, "详情请求失败 HTTP %s %s" % (status, err))
+            return _diag({"list": []}, ("详情请求失败 HTTP %s %s %s" % (status, err, _snippet(text))).strip())
         root = _parse_html(text)
         pic_n = _sel1(root, "div.ba330 img")
         pic = self._pic(_abs_url(self.host, pic_n.attr("src"))) if pic_n else ""
         name = _txt(root, "div.b586afc9>h1")
+        intro = _txt(root, "p.b1f40f7888")
+        meta = " / ".join(x for x in [
+            _txt(root, "p:has(span.bdc30fd)"),
+            _txt(root, "p:has(span.b505ca1)"),
+        ] if x)
+        blurb = PUB + ("\n" + intro if intro else "")
+        if meta:
+            blurb += "\n" + meta
         eps = []
         for li in reversed(_select(root, "div.bf8243b9 li")):
             a = _sel1(li, "a")
@@ -628,14 +750,21 @@ class Spider(_TVBoxSpider):
                 label = _name_from_ed2k(href) or label
             elif href.startswith("magnet:"):
                 label = _name_from_magnet(href) or label
-            eps.append(label + "$" + _enc(href))
-        return {"list": [_vod(vid, name, pic, "迅雷电影天堂", "#".join(eps), PUB)]}
+            eps.append((_ep_priority(href), label + "$" + _enc(href)))
+        eps.sort(key=lambda x: x[0])
+        return {"list": [_vod(vid, name, pic, "迅雷电影天堂", "#".join(x[1] for x in eps), blurb)]}
 
     def searchContent(self, key, quick=False, pg=1):
         url = self.host + "/s/" + urllib.parse.quote(str(key), safe="") + ".html"
+        try:
+            p = int(pg or 1)
+        except (TypeError, ValueError):
+            p = 1
+        if p > 1:
+            url += "?p=%d" % p
         text, status, err = self._fetch(url)
         if err or status >= 400:
-            return _diag({"list": []}, "搜索请求失败 HTTP %s %s" % (status, err))
+            return _diag({"list": []}, ("搜索请求失败 HTTP %s %s %s" % (status, err, _snippet(text))).strip())
         root = _parse_html(text)
         items = []
         for d0 in _select(root, "div.b59a2b64df1"):
@@ -650,7 +779,12 @@ class Spider(_TVBoxSpider):
         return {"list": items}
 
     def playerContent(self, flag, id, vipFlags=None):
-        u = _dec(id)
+        """与已真机可播的 迅雷吧_磁力.py 输出对齐：仅给裸 magnet 与包 magnet 的
+        thunder:// 补 UDP tracker；包 ed2k:// 的 thunder:// 原文不动。"""
+        u = _clean_magnet(_dec(id))
+        if not u:
+            return _diag({"parse": 0, "flag": flag or "", "playUrl": "", "url": ""},
+                         "选集地址为空，请重新进详情刷新")
         if u.startswith(("tvbox", "ed2k", "thunder")):
             return {"parse": 0, "flag": flag or "", "playUrl": "", "url": u}
         return {"parse": 1, "flag": flag or "", "playUrl": "", "url": u,
