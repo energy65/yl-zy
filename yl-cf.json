@@ -621,18 +621,8 @@
             "jar": "./骚火🔥.jar",
             "api": "csp_SaoHuo"
         }, {
-            "key": "狐狸磁力",
-            "name": "🦊狐狸|磁力[1080P]",
-            "type": 3,
-            "api": "csp_XBPQ",
-            "searchable": 1,
-            "quickSearch": 1,
-            "filterable": 1,
-            "jar": "./svip.jar",
-            "ext": "./狐狸磁力.json"
-        }, {
             "key": "磁力熊py",
-            "name": "磁力熊• 磁力",
+            "name": "磁力熊• 🧲磁力",
             "type": 3,
             "api": "./磁力熊.py",
             "searchable": 1,
@@ -640,7 +630,7 @@
             "filterable": 1
         }, {
             "key": "七味",
-            "name": "七味 • 磁力",
+            "name": "七味 • 🧲磁力",
             "type": 3,
             "api": "./七味_磁力.py",
             "searchable": 1,
@@ -649,7 +639,7 @@
             "ext": "https://www.qwshow.com,https://www.qwmkv.com,https://www.qwfilm.com,https://www.qwfun.com,https://www.qnnull.com,https://www.qnnull.com"
         }, {
             "key": "New6v",
-            "name": "New6V • 磁力",
+            "name": "New6V • 🧲磁力",
             "type": 3,
             "api": "./New6V_磁力.py",
             "searchable": 1,
@@ -658,7 +648,7 @@
             "ext": "https://www.xb6v.com"
         }, {
             "key": "美剧迷",
-            "name": "美剧迷 • 磁力",
+            "name": "美剧迷 • 🧲磁力",
             "type": 3,
             "api": "./美剧迷_磁力.py",
             "searchable": 1,
@@ -666,7 +656,7 @@
             "filterable": 1
         }, {
             "key": "迅雷吧",
-            "name": "迅雷吧 • 磁力",
+            "name": "迅雷吧 • 🧲磁力",
             "type": 3,
             "api": "./迅雷吧_磁力.py",
             "searchable": 1,
@@ -675,7 +665,7 @@
             "ext": "https://xunlei8.me"
         }, {
             "key": "电影港",
-            "name": "电影港 • 磁力",
+            "name": "电影港 • 🧲磁力",
             "type": 3,
             "api": "./电影港_磁力.py",
             "searchable": 1,
@@ -683,23 +673,30 @@
             "filterable": 1,
             "ext": "./电影港.json"
         }, {
+            "key": "高清族磁力",
+            "name": "高清族 •🧲 磁力",
+            "type": 3,
+            "api": "./高清族.py",
+            "searchable": 1,
+            "quickSearch": 1,
+            "filterable": 1
+        }, {
+            "key": "高清mp4磁力",
+            "name": "高清mp4 •🧲 磁力",
+            "type": 3,
+            "api": "./高清mp4.py",
+            "searchable": 1,
+            "quickSearch": 1,
+            "filterable": 1
+        }, {
             "key": "6v[磁]",
-            "name": "new6v｜js磁力[1080P]",
+            "name": "new6v｜🧲磁力[1080P]",
             "type": 3,
             "searchable": 1,
             "quickSearch": 1,
             "filterable": 1,
             "order_num": 0,
             "api": "./6V新版[磁].js"
-        }, {
-            "key": "美剧迷",
-            "name": "🦅美剧迷｜磁力[1080P]",
-            "type": 3,
-            "api": "csp_MeijuMi",
-            "jar": "./svip.jar",
-            "searchable": 1,
-            "quickSearch": 1,
-            "filterable": 1
         }, {
             "key": "星芽短剧",
             "name": "😄星芽｜[短剧]",
