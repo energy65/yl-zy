@@ -215,7 +215,7 @@
             "quickSearch": 1
         }, {
             "key": "玩偶",
-            "name": "玩偶4K",
+            "name": "👀玩偶4K |[4k扫码]",
             "type": 3,
             "api": "csp_Wogg",
             "searchable": 1,
@@ -233,7 +233,7 @@
             "timeout": 60
         }, {
             "key": "快映",
-            "name": "快映4K",
+            "name": "👀快映4K|[4k扫码]",
             "type": 3,
             "api": "csp_PanWebShare",
             "searchable": 1,
@@ -249,7 +249,7 @@
             "timeout": 60
         }, {
             "key": "木偶",
-            "name": "木偶4K",
+            "name": "👀木偶4K|[4k扫码]",
             "type": 3,
             "api": "csp_PanWebShare",
             "searchable": 1,
@@ -267,7 +267,7 @@
             "timeout": 60
         }, {
             "key": "闪电",
-            "name": "闪电4K",
+            "name": "👀闪电4K|[4k扫码]",
             "type": 3,
             "api": "csp_PanWebShare",
             "searchable": 1,
@@ -282,7 +282,7 @@
             "timeout": 60
         }, {
             "key": "蜡笔",
-            "name": "蜡笔4K",
+            "name": "👀蜡笔4K|[4k扫码]",
             "type": 3,
             "api": "csp_PanWebShare",
             "searchable": 1,
@@ -300,7 +300,7 @@
             "timeout": 60
         }, {
             "key": "多多",
-            "name": "多多4K",
+            "name": "👀多多4K|[4k扫码]",
             "type": 3,
             "api": "csp_PanWebShare",
             "searchable": 1,
@@ -317,7 +317,7 @@
             "timeout": 60
         }, {
             "key": "八零",
-            "name": "八零4K",
+            "name": "👀八零4K|[4k扫码]",
             "type": 3,
             "api": "csp_PanWebShare",
             "searchable": 1,
@@ -334,7 +334,7 @@
             "timeout": 60
         }, {
             "key": "虎斑",
-            "name": "虎斑4K",
+            "name": "👀虎斑4K|[4k扫码]",
             "type": 3,
             "api": "csp_PanWebShare",
             "searchable": 1,
@@ -350,7 +350,7 @@
             "timeout": 60
         }, {
             "key": "花卷",
-            "name": "花卷4K",
+            "name": "👀花卷4K|[4k扫码]",
             "type": 3,
             "api": "csp_PanWebShareHJ",
             "searchable": 1,
@@ -366,7 +366,7 @@
             "timeout": 60
         }, {
             "key": "种子",
-            "name": "种子4K",
+            "name": "👀种子4K|[4k扫码]",
             "type": 3,
             "api": "csp_SeedHub",
             "searchable": 1,
@@ -382,7 +382,7 @@
             "timeout": 60
         }, {
             "key": "搬运",
-            "name": "搬运4K",
+            "name": "👀搬运4K|[4k扫码]",
             "type": 3,
             "api": "csp_BanYunDao",
             "searchable": 1,
@@ -391,7 +391,7 @@
             "timeout": 60
         }, {
             "key": "指南",
-            "name": "指南4K",
+            "name": "👀指南4K|[4k扫码]",
             "type": 3,
             "api": "csp_4KZhinan",
             "searchable": 1,
@@ -405,7 +405,7 @@
             "timeout": 60
         }, {
             "key": "小丑",
-            "name": "小丑4K",
+            "name": "👀小丑4K|[4k扫码]",
             "type": 3,
             "api": "csp_4KZhinan",
             "searchable": 1,
@@ -419,7 +419,7 @@
             "timeout": 60
         }, {
             "key": "茉莉",
-            "name": "茉莉4K",
+            "name": "👀茉莉4K|[4k扫码]",
             "type": 3,
             "api": "csp_HDmoli",
             "searchable": 1,
@@ -434,7 +434,7 @@
             "timeout": 60
         }, {
             "key": "爱盼",
-            "name": "爱盼4K",
+            "name": "👀爱盼4K|[4k扫码]",
             "type": 3,
             "api": "csp_AiPan",
             "searchable": 1,
@@ -443,7 +443,7 @@
             "timeout": 60
         }, {
             "key": "移动",
-            "name": "移动4K",
+            "name": "👀移动4K|[4k扫码]",
             "type": 3,
             "api": "csp_Yidong4K",
             "searchable": 1,
@@ -452,7 +452,7 @@
             "timeout": 60
         }, {
             "key": "即刻",
-            "name": "即刻4K",
+            "name": "👀即刻4K|[4k扫码]",
             "type": 3,
             "api": "csp_Jike",
             "searchable": 1,
@@ -464,7 +464,7 @@
             "timeout": 60
         }, {
             "key": "双星",
-            "name": "双星4K",
+            "name": "👀双星4K|[4k扫码]",
             "type": 3,
             "api": "csp_ShuangXing",
             "searchable": 1,
@@ -476,7 +476,7 @@
             "timeout": 60
         }, {
             "key": "卡卡",
-            "name": "卡卡4K",
+            "name": "👀卡卡4K|[4k扫码]",
             "type": 3,
             "api": "csp_KKPan",
             "searchable": 1,
