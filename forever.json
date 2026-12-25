@@ -214,6 +214,54 @@
             "searchable": 1,
             "quickSearch": 1
         }, {
+            "key": "咕噜",
+            "name": "👌咕噜┃[4k]",
+            "type": 3,
+            "api": "csp_GlglSpider",
+            "jar": "./咕噜.jar",
+            "searchable": 1,
+            "changeable": 1
+        }, {
+            "key": "米诺.py",
+            "name": "🍊米诺┃[4k]",
+            "api": "./米诺.py",
+            "filterable": 1,
+            "quickSearch": 1,
+            "searchable": 1,
+            "type": 3
+        }, {
+            "key": "咕噜.py",
+            "name": "👌咕噜2┃[4k]",
+            "api": "./咕噜.py",
+            "filterable": 1,
+            "quickSearch": 1,
+            "searchable": 1,
+            "type": 3
+        }, {
+            "key": "河豚.py",
+            "name": "👌河豚┃[4k]",
+            "api": "./河豚.py",
+            "filterable": 1,
+            "quickSearch": 1,
+            "searchable": 1,
+            "type": 3
+        }, {
+            "key": "剧迷.py",
+            "name": "👌剧迷┃[4k]",
+            "api": "./剧迷.py",
+            "filterable": 1,
+            "quickSearch": 1,
+            "searchable": 1,
+            "type": 3
+        }, {
+            "key": "橘汁.py",
+            "name": "👌橘汁┃[4k]",
+            "api": "./橘汁.py",
+            "filterable": 1,
+            "quickSearch": 1,
+            "searchable": 1,
+            "type": 3
+        }, {
             "key": "玩偶",
             "name": "👀玩偶4K |[4k扫码]",
             "type": 3,
@@ -530,6 +578,14 @@
             "key": "千千音乐py",
             "name": "🎶千千音乐|py[音乐]",
             "api": "./千千音乐.py",
+            "filterable": 1,
+            "quickSearch": 1,
+            "searchable": 1,
+            "type": 3
+        }, {
+            "key": "kuwo PY",
+            "name": "👌kuwo丨[音乐]",
+            "api": "./kuwo.py",
             "filterable": 1,
             "quickSearch": 1,
             "searchable": 1,
