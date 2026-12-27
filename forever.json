@@ -82,7 +82,7 @@
             "type": 3
         }, {
             "key": "py_星辰4k",
-            "name": "🦅星辰4k|[1080p]",
+            "name": "🦅星辰4k|[1080P]",
             "type": 3,
             "api": "./星辰4k.py",
             "searchable": 1,
@@ -100,7 +100,7 @@
             "type": 3
         }, {
             "key": "飞快TV.py",
-            "name": "👌飞快TV|[1080p]",
+            "name": "👌飞快TV|[1080P]",
             "api": "./飞快TV.py",
             "filterable": 1,
             "quickSearch": 1,
@@ -188,17 +188,17 @@
             "类型": "电影"
         }, {
             "key": "星辰影院js",
-            "name": "星辰影院js",
+            "name": "星辰影院js[1080P]",
             "type": 3,
             "api": "./星辰影院.js"
         }, {
             "key": "金牌影院js",
-            "name": "金牌影院js",
+            "name": "金牌影院js[1080P]",
             "type": 3,
             "api": "./金牌影院.js"
         }, {
             "key": "荐片",
-            "name": "荐片.py",
+            "name": "荐片.py[1080P]",
             "type": 3,
             "api": "./荐片.py",
             "searchable": 1,
