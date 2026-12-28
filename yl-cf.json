@@ -1689,7 +1689,16 @@
             "quickSearch": 1,
             "searchable": 1,
             "type": 3
-        }, {
+        }, 
+		{
+            "key": "健身bili",
+            "name": "健身┃[教育学习]",
+            "type": 3,
+            "api": "./健身.py",
+            "searchable": 1,
+            "filterable": 0
+        }, 
+		{
             "key": "美食bili",
             "name": "🎶美食|[美食]",
             "api": "./美食.py",
