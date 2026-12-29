@@ -121,7 +121,17 @@
             "quickSearch": 1,
             "searchable": 1,
             "type": 3
-        }, {
+        }, 
+		{
+            "key": "libvio PY",
+            "name": "👌libvio丨[1080P]",
+            "api": "./libvio.py",
+            "filterable": 1,
+            "quickSearch": 1,
+            "searchable": 1,
+            "type": 3
+        }, 
+		{
             "key": "新₄ᴋ⁽ᵖʰᵖ⁾┃[4k]",
             "name": "👌新₄ᴋ⁽ᵖʰᵖ⁾┃[4k]",
             "type": 1,
