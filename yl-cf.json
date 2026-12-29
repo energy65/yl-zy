@@ -66,33 +66,9 @@
             "searchable": 1,
             "type": 3
         }, {
-            "key": "水月影视 PY",
-            "name": "👌水月影视丨[1080P]",
-            "api": "./水月影视.py",
-            "filterable": 1,
-            "quickSearch": 1,
-            "searchable": 1,
-            "type": 3
-        }, {
             "key": "两个BT影视 PY",
             "name": "👌两个BT影视丨[1080P]",
             "api": "./两个BT影视.py",
-            "filterable": 1,
-            "quickSearch": 1,
-            "searchable": 1,
-            "type": 3
-        }, {
-            "key": "橘汁视频.pyPY",
-            "name": "👌橘汁视频丨[1080P&&4k]",
-            "api": "./橘汁视频.py",
-            "filterable": 1,
-            "quickSearch": 1,
-            "searchable": 1,
-            "type": 3
-        }, {
-            "key": "4kvm",
-            "name": "👌4kvm 丨[1080P]",
-            "api": "./4KVM.py",
             "filterable": 1,
             "quickSearch": 1,
             "searchable": 1,
@@ -306,15 +282,7 @@
             "quickSearch": 1,
             "searchable": 1,
             "type": 3
-        }, {
-            "key": "真狼 PY",
-            "name": "👌真狼丨[1080P]",
-            "api": "./真狼.py",
-            "filterable": 1,
-            "quickSearch": 1,
-            "searchable": 1,
-            "type": 3
-        }, {
+        },{
             "key": "weishi PY",
             "name": "👌weishi丨[1080P]",
             "api": "./weishi.py",
@@ -831,14 +799,7 @@
                 "api": "http://bb4kcmslieyuyun.qijiyun.vip/api.php/app",
                 "ua": "Dart/2.14 (dart:io)"
             }
-        }, {
-            "key": "首播",
-            "name": "👌首播app",
-            "type": 3,
-            "changeable": 0,
-            "api": "./AppV2.py",
-            "ext": "http://36.138.188.242:6003//api.php/app/"
-        }, {
+        },{
             "key": "荐片",
             "name": "👌荐片线路①┃[优质分类]",
             "type": 3,
@@ -876,35 +837,13 @@
             "searchable": 1,
             "quickSearch": 1
         }, {
-            "key": "py_新剧吧_APP",
-            "name": "👌新剧吧┃APP",
-            "type": 3,
-            "searchable": 1,
-            "quickSearch": 1,
-            "api": "./getapp3.4.5.py",
-            "ext": {
-                "host": "https://appto2-1316376600.cos.ap-beijing.myqcloud.com/appto.txt",
-                "datakey": "685bf108bc47b67d"
-            }
-        }, {
             "key": "喜马拉雅",
             "name": "喜马拉雅.py",
             "type": 3,
             "api": "./喜马拉雅.py",
             "searchable": 1,
             "quickSearch": 1
-        }, {
-            "key": "2影视App",
-            "name": "👌2影视┃app",
-            "type": 3,
-            "quickSearch": 1,
-            "api": "./getapp3.4.1.py",
-            "ext": {
-                "host": "https://aysappto.oss-cn-chengdu.aliyuncs.com/qj1.txt",
-                "datakey": "dksvndkaAjekakcE",
-                "api": 2
-            }
-        }, {
+        },{
             "key": "美剧窝PY",
             "name": "👌美剧窝丨[美剧]",
             "api": "./美剧窝.py",

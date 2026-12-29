@@ -65,14 +65,6 @@
             "searchable": 1,
             "type": 3
         }, {
-            "key": "水月影视 PY",
-            "name": "水月影视丨[1080P]",
-            "api": "./水月影视.py",
-            "filterable": 1,
-            "quickSearch": 1,
-            "searchable": 1,
-            "type": 3
-        }, {
             "key": "葵花影院 PY",
             "name": "葵花影院丨[1080P]",
             "api": "./葵花影院.py",
@@ -272,7 +264,7 @@
         }, {
             "key": "110_秒看4K.py.py",
             "name": "👌秒看4K┃[4k]",
-            "api": "./110_秒看4K.py.py",
+            "api": "./110_秒看4K.py",
             "filterable": 1,
             "quickSearch": 1,
             "searchable": 1,
@@ -563,7 +555,7 @@
             "name": "🐰兔小贝|少儿",
             "type": 3,
             "timeout": 60,
-            "api": "https://ghfast.top/https://raw.githubusercontent.com/IY-CPU/IY/main/lib/drpy2.min.js",
+            "api": "./drpy2.min.js",
             "searchable": 1,
             "ext": "./兔小贝.js"
         }, {
@@ -571,7 +563,7 @@
             "name": "🐯贝乐虎|少儿",
             "type": 3,
             "timeout": 60,
-            "api": "https://ghfast.top/https://raw.githubusercontent.com/IY-CPU/IY/main/lib/drpy2.min.js",
+            "api": "./drpy2.min.js",
             "ext": "./贝乐虎.js"
         }, {
             "key": "戏曲大全",
