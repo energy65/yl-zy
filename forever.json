@@ -262,6 +262,30 @@
             "searchable": 1,
             "type": 3
         }, {
+            "key": "4k专区.py",
+            "name": "👌4k专区┃[4k]",
+            "api": "./4k专区.py",
+            "filterable": 1,
+            "quickSearch": 1,
+            "searchable": 1,
+            "type": 3
+        }, {
+            "key": "110_秒看4K.py.py",
+            "name": "👌秒看4K┃[4k]",
+            "api": "./110_秒看4K.py.py",
+            "filterable": 1,
+            "quickSearch": 1,
+            "searchable": 1,
+            "type": 3
+        }, {
+            "key": "111_聚合4K.py",
+            "name": "👌聚合4K[4k]",
+            "api": "./111_聚合4K.py",
+            "filterable": 1,
+            "quickSearch": 1,
+            "searchable": 1,
+            "type": 3
+        }, {
             "key": "玩偶",
             "name": "👀玩偶4K |[4k扫码]",
             "type": 3,

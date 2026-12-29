@@ -184,7 +184,33 @@
             "quickSearch": 1,
             "searchable": 1,
             "type": 3
+        }, 
+		{
+            "key": "4k专区.py",
+            "name": "👌4k专区┃[4k]",
+            "api": "./4k专区.py",
+            "filterable": 1,
+            "quickSearch": 1,
+            "searchable": 1,
+            "type": 3
         }, {
+            "key": "110_秒看4K.py.py",
+            "name": "👌秒看4K┃[4k]",
+            "api": "./110_秒看4K.py.py",
+            "filterable": 1,
+            "quickSearch": 1,
+            "searchable": 1,
+            "type": 3
+        }, {
+            "key": "111_聚合4K.py",
+            "name": "👌聚合4K[4k]",
+            "api": "./111_聚合4K.py",
+            "filterable": 1,
+            "quickSearch": 1,
+            "searchable": 1,
+            "type": 3
+        },
+		{
             "key": "1905 PY",
             "name": "👌1905电影网丨[720p]",
             "api": "./1905.py",
