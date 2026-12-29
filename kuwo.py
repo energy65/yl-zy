@@ -995,29 +995,34 @@ class Spider(Spider):
         s = seconds % 60
         return f"{m:02d}:{s:05.2f}"
 
-    def _create_ssa_subtitle(self, lrc_text):
+    def _parse_lrc_lines(self, lrc_text):
         lines = []
-        pattern = r'\[(\d{2}):(\d{2})\.(\d{2,3})\](.*)'
+        pattern = r'\[(\d+):(\d+(?:\.\d+)?)\](.*)'
 
         for line in lrc_text.split('\n'):
-            match = re.match(pattern, line)
-            if match:
-                minutes = int(match.group(1))
-                seconds = int(match.group(2))
-                ms_str = match.group(3)
-                if len(ms_str) == 3:
-                    hundredths = int(ms_str) // 10
-                else:
-                    hundredths = int(ms_str)
-                text = match.group(4).strip()
+            match = re.match(pattern, line.strip())
+            if not match:
+                continue
+            minute = int(match.group(1))
+            second = float(match.group(2))
+            text = re.sub(r'\{[^}]*\}', '', match.group(3))
+            text = text.replace('\\N', ' ').replace('\\n', ' ').strip()
+            if not text:
+                continue
 
-                total_seconds = minutes * 60 + seconds + hundredths / 100.0
-                if text:
-                    lines.append({
-                        'start': total_seconds,
-                        'text': text
-                    })
+            start = minute * 60 + second
+            if lines and start - lines[-1]['start'] < 0.3:
+                if text not in lines[-1]['text']:
+                    lines[-1]['text'] += ' ' + text
+                continue
 
+            lines.append({'start': start, 'text': text})
+
+        lines.sort(key=lambda x: x['start'])
+        return lines
+
+    def _create_ssa_subtitle(self, lrc_text):
+        lines = self._parse_lrc_lines(lrc_text)
         if not lines:
             return ""
 
@@ -1028,14 +1033,11 @@ PlayResX: 1280
 PlayResY: 720
 Timer: 100.0000
 WrapStyle: 0
+ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: WAITING_TOP2,Roboto,55,&H0000FFFF,&H00808080,&H00000000,&H00000000,-1,0,0,0,100,100,0,0,1,1,1,2,0,0,180,1
-Style: WAITING_TOP1,Roboto,55,&H0000FFFF,&H00808080,&H00000000,&H00000000,-1,0,0,0,100,100,0,0,1,1,1,2,0,0,260,1
-Style: PLAYING_CENTER,Roboto,60,&H0000FF00,&H00808080,&H00000000,&H00000000,-1,0,0,0,100,100,0,0,1,2,2,2,0,0,340,1
-Style: PLAYED_BOTTOM1,Roboto,55,&H0000FFFF,&H00808080,&H00000000,&H00000000,-1,0,0,0,100,100,0,0,1,1,1,2,0,0,420,1
-Style: PLAYED_BOTTOM2,Roboto,55,&H0000FFFF,&H00808080,&H00000000,&H00000000,-1,0,0,0,100,100,0,0,1,1,1,2,0,0,500,1
+Style: Default,Roboto,46,&H0000FFFF,&H000000FF,&H00000000,&H00000000,-1,0,0,0,100,100,0,0,1,2,1,2,40,40,30,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
@@ -1049,32 +1051,22 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
             return f"{h}:{m:02d}:{s:02d}.{cs:02d}"
 
         events = []
+        total = len(lines)
 
-        for i in range(len(lines)):
+        # 同一时刻只输出一条字幕，多行歌词用 \N 在同一个字幕块内换行，
+        # 避免播放器不支持 MarginV 定位时多条字幕叠在同一位置
+        for i in range(total):
             current = lines[i]
-            current_end = lines[i+1]['start'] if i+1 < len(lines) else current['start'] + 5.0
+            end = lines[i + 1]['start'] if i + 1 < total else current['start'] + 8.0
+            if end - current['start'] < 0.1:
+                end = current['start'] + 0.1
 
-            wait2 = lines[i+2] if i+2 < len(lines) else None
-            wait1 = lines[i+1] if i+1 < len(lines) else None
-            played1 = lines[i-1] if i-1 >= 0 else None
-            played2 = lines[i-2] if i-2 >= 0 else None
+            window = lines[max(0, i - 2):i + 3]
+            text = "\\N".join(item['text'] for item in window)
 
-            start_str = format_ssa_time(current['start'])
-            end_str = format_ssa_time(current_end)
-
-            if wait2:
-                events.append(f"Dialogue: 1,{start_str},{end_str},WAITING_TOP2,,0,0,0,,{wait2['text']}")
-
-            if wait1:
-                events.append(f"Dialogue: 2,{start_str},{end_str},WAITING_TOP1,,0,0,0,,{wait1['text']}")
-
-            events.append(f"Dialogue: 3,{start_str},{end_str},PLAYING_CENTER,,0,0,0,,{current['text']}")
-
-            if played1:
-                events.append(f"Dialogue: 4,{start_str},{end_str},PLAYED_BOTTOM1,,0,0,0,,{played1['text']}")
-
-            if played2:
-                events.append(f"Dialogue: 5,{start_str},{end_str},PLAYED_BOTTOM2,,0,0,0,,{played2['text']}")
+            events.append(
+                f"Dialogue: 0,{format_ssa_time(current['start'])},{format_ssa_time(end)},Default,,0,0,0,,{text}"
+            )
 
         return ssa_header + "\n".join(events)
 
