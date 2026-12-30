@@ -2,10 +2,24 @@
 import json
 import sys
 import re
+import time
+import random
 import base64
+import urllib.parse
 import requests
 sys.path.append('yl-main')
 from base.spider import Spider
+
+# ============== 酷我 Web 端鉴权（Hm_Iuvt Cookie + Secret） ==============
+# 解决「部分歌单/付费歌曲只返回 6 秒试听提示音（即登录状态已过期）」
+# 主通道：https://www.kuwo.cn/api/v1/www/music/playUrl（带 Secret + csrf 头）
+# 兜底通道：nmobi.kuwo.cn/mobi.s convert_url_with_sign
+HM_COOKIE_NAME = 'Hm_Iuvt_cdb524f42f23cer9b268564v7y735ewrq2324'
+DEFAULT_HM_COOKIE_VALUE = 'A0B1C2D3E4F5G6H7I8J9K0L1M2N3O4P5'
+KUWO_HOME = 'https://www.kuwo.cn/'
+
+# 6 秒试听提示音阈值：单首 mp3 不可能小于 300KB（6 秒 128kbps ≈ 96KB，但酷我试听文件字节固定 ~185KB）
+PREVIEW_TONE_MAX_BYTES = 300 * 1024
 
 
 class Spider(Spider):
@@ -50,6 +64,9 @@ class Spider(Spider):
             {'type_id': 'bang_tv', 'type_name': '影视金曲榜'},
             {'type_id': 'bang_dj', 'type_name': 'DJ舞曲榜'},
         ]
+        # 酷我 Web 端 Cookie 缓存（10 分钟有效）
+        self._hm_cookie_val = None
+        self._hm_cookie_ts = 0.0
 
     def isVideoFormat(self, url):
         return url.endswith(('.mp4', '.m3u8', '.flv', '.mkv'))
@@ -266,6 +283,164 @@ class Spider(Spider):
         if headers:
             req_headers.update(headers)
         return requests.get(url, headers=req_headers, timeout=timeout, verify=False)
+
+    # ---------- 酷我 Web 端鉴权辅助 ----------
+    def _get_hm_cookie(self):
+        """获取/刷新 Hm_Iuvt Cookie（缓存 10 分钟）。"""
+        if self._hm_cookie_val and time.time() - self._hm_cookie_ts < 600:
+            return self._hm_cookie_val
+        try:
+            r = requests.get(
+                KUWO_HOME,
+                headers={'User-Agent': self.headers['User-Agent'],
+                         'Accept': 'text/html,application/xhtml+xml,*/*'},
+                timeout=10, verify=False,
+            )
+            for c in r.cookies.items():
+                if c[0] == HM_COOKIE_NAME and c[1]:
+                    self._hm_cookie_val = c[1]
+                    self._hm_cookie_ts = time.time()
+                    return self._hm_cookie_val
+            for c in r.headers.get('Set-Cookie', '').split(','):
+                if c.strip().startswith(HM_COOKIE_NAME + '='):
+                    val = c.strip().split('=', 1)[1].split(';', 1)[0]
+                    if val:
+                        self._hm_cookie_val = val
+                        self._hm_cookie_ts = time.time()
+                        return self._hm_cookie_val
+        except Exception:
+            pass
+        self._hm_cookie_val = DEFAULT_HM_COOKIE_VALUE
+        self._hm_cookie_ts = time.time()
+        return self._hm_cookie_val
+
+    @staticmethod
+    def _js_parse_int(s):
+        s = str(s)
+        if not s:
+            return 0.0
+        i = 0
+        sign = 1.0
+        if i < len(s) and s[i] in '+-':
+            if s[i] == '-':
+                sign = -1.0
+            i += 1
+        digits = ''
+        while i < len(s) and s[i].isdigit():
+            digits += s[i]
+            i += 1
+        if not digits:
+            return 0.0
+        try:
+            f = float(digits)
+        except (ValueError, OverflowError):
+            return 0.0
+        if f in (float('inf'), float('-inf')):
+            return 0.0
+        return sign * f
+
+    @staticmethod
+    def _js_num_to_str(x):
+        if isinstance(x, int):
+            return str(x)
+        if x != x:
+            return 'NaN'
+        if x in (float('inf'), float('-inf')):
+            return 'Infinity' if x > 0 else '-Infinity'
+        if x == 0:
+            return '0'
+        abs_x = abs(x)
+        if abs_x < 1e-6 or abs_x >= 1e21:
+            return repr(x)
+        if x.is_integer():
+            return str(int(x))
+        return repr(x)
+
+    def _kuwo_secret(self, t, _d=None):
+        """酷我 web 端 _getSecret() 的 Python 实现。"""
+        e = HM_COOKIE_NAME
+        if not e or not t:
+            return ''
+        n = ''.join(str(ord(ch)) for ch in e)
+        o = len(n) // 5
+
+        def _at(s, idx):
+            return s[idx] if 0 <= idx < len(s) else ''
+
+        r_raw = _at(n, o) + _at(n, 2 * o) + _at(n, 3 * o) + _at(n, 4 * o) + _at(n, 5 * o)
+        r = self._js_parse_int(r_raw)
+        c = -(-len(e) // 2)
+        l = (2 ** 31) - 1
+        if r < 2:
+            return ''
+        d = _d if _d is not None else (int(round(1e9 * random.random())) % 100000000)
+        n = n + str(d)
+        while len(n) > 10:
+            a = self._js_parse_int(n[:10])
+            b = self._js_parse_int(n[10:])
+            n = self._js_num_to_str(a + b)
+        n = (r * self._js_parse_int(n) + c) % l
+        h = ''
+        for i in range(len(t)):
+            xor_val = ord(t[i]) ^ int((n / l) * 255)
+            h += ('0' + format(xor_val, 'x')) if xor_val < 16 else format(xor_val, 'x')
+            n = (r * n + c) % l
+        d_hex = format(d, 'x').rjust(8, '0')
+        return h + d_hex
+
+    def _make_req_id(self):
+        ts = format(int(time.time() * 1000), 'x').rjust(12, '0')[-12:]
+        rand_hex = ''.join(random.choice('0123456789abcdef') for _ in range(20))
+        return f'{ts}-{rand_hex[:4]}-{rand_hex[4:8]}-{rand_hex[8:12]}-{rand_hex[12:]}'
+
+    def _kuwo_api_get(self, path, params=None, timeout=10):
+        """带 Secret + csrf 头的酷我 web API 请求。"""
+        qs = ''
+        if params:
+            qs = '?' + '&'.join(
+                f'{k}={urllib.parse.quote(str(v), safe="")}' for k, v in params.items()
+            )
+        url = 'https://www.kuwo.cn' + path + qs
+        cookie_val = self._get_hm_cookie()
+        secret = self._kuwo_secret(cookie_val)
+        headers = {
+            'User-Agent': self.headers['User-Agent'],
+            'Accept': 'application/json, text/plain, */*',
+            'Referer': KUWO_HOME,
+            'Secret': secret,
+            'Cookie': f'{HM_COOKIE_NAME}={cookie_val}',
+            'csrf': cookie_val,
+        }
+        r = requests.get(url, headers=headers, timeout=timeout, verify=False)
+        return r.json()
+
+    def _is_preview_tone(self, url):
+        """判断该 URL 是否是酷我 6 秒试听提示音（即「登录已过期」提示）。
+
+        试听提示音特征：文件极小（<300KB），且 CDN 路径通常为 .../M5000xx... （M5 系列前缀）。
+        通过 HEAD 请求拿 Content-Length 实测。
+        """
+        if not url or not url.startswith('http'):
+            return False
+        low = url.lower()
+        # 路径里带 M5000 前缀 + 文件小 → 试听提示音
+        try:
+            r = requests.head(
+                url,
+                headers={'User-Agent': self.headers['User-Agent'], 'Referer': KUWO_HOME},
+                timeout=6, allow_redirects=True, verify=False,
+            )
+            cl = r.headers.get('Content-Length')
+            if cl:
+                size = int(cl)
+                if 0 < size < PREVIEW_TONE_MAX_BYTES:
+                    return True
+        except Exception:
+            pass
+        # 兜底：URL 里带 M5000 / M5001 等试听文件命名
+        if re.search(r'/M500\d{4,}', low):
+            return True
+        return False
 
     def _default_playlists(self):
         default = [
@@ -819,17 +994,71 @@ class Spider(Spider):
 
     def _get_song_url_with_fallback(self, rid):
         methods = [
+            self._get_song_url_web_sign,   # 主：web 签名接口（带 Secret/csrf）
             self._get_song_url_v1,
             self._get_song_url_v2,
             self._get_song_url_v3,
+            self._get_song_url_nmobi_multi,
         ]
         for method in methods:
             try:
                 url = method(rid)
                 if url and url.startswith('http'):
+                    # 试听提示音直接跳过，避免拿到「登录已过期」提示音
+                    if self._is_preview_tone(url):
+                        continue
                     return url
             except Exception:
                 continue
+        return ''
+
+    def _get_song_url_web_sign(self, rid, bitrate=320):
+        """主通道：酷我 web 签名接口 /api/v1/www/music/playUrl（带 Secret）。
+
+        该接口对免费歌曲返回整首直链；对付费/版权受限歌曲返回 code=-1，
+        此时由兜底通道（nmobi）接管，避免拿到 6 秒试听提示音。
+        """
+        try:
+            params = {
+                'mid': rid,
+                'type': 'music',
+                'httpsStatus': 1,
+                'reqId': self._make_req_id(),
+                'plat': 'web_www',
+                'br': bitrate,
+            }
+            data = self._kuwo_api_get('/api/v1/www/music/playUrl', params)
+            if data.get('code') in (200, '200'):
+                url = (data.get('data') or {}).get('url', '')
+                if url and url.startswith('http'):
+                    return url
+        except Exception:
+            pass
+        return ''
+
+    def _get_song_url_nmobi_multi(self, rid):
+        """兜底通道：nmobi 多 source 通道轮询，尝试避开试听提示音。"""
+        sources = [
+            'kwplayer_ar_4.4.2.7_B_nuoweida_vh.apk',
+            'kwplayer_ar_9.0.4.0_B_bd.apk',
+            'kwplayer_pc_9.1.1.2_BCS2.exe',
+        ]
+        for bitrate in [320, 192, 128]:
+            for src in sources:
+                try:
+                    api_url = (
+                        f"https://nmobi.kuwo.cn/mobi.s?f=web&user=0&source={src}"
+                        f"&type=convert_url_with_sign&rid={rid}&bitrate={bitrate}&format=mp3"
+                    )
+                    r = self.fetch(api_url, headers=self.mobile_headers, timeout=6)
+                    data = r.json()
+                    url = (data.get('data') or {}).get('url', '')
+                    if url and url.startswith('http'):
+                        if self._is_preview_tone(url):
+                            continue
+                        return url
+                except Exception:
+                    continue
         return ''
 
     def _get_song_url_v1(self, rid):
@@ -870,14 +1099,22 @@ class Spider(Spider):
         return ''
 
     def _get_song_url(self, rid, bitrate=320):
+        # 先试 web 签名接口（不同 bitrate 各试一次），再试 nmobi
+        for br in [bitrate, 320, 192, 128]:
+            try:
+                url = self._get_song_url_web_sign(rid, br)
+                if url and url.startswith('http') and not self._is_preview_tone(url):
+                    return url
+            except Exception:
+                pass
         try:
-            format_type = 'mp3'
-            api_url = f"https://nmobi.kuwo.cn/mobi.s?f=web&user=0&source=kwplayer_ar_4.4.2.7_B_nuoweida_vh.apk&type=convert_url_with_sign&rid={rid}&bitrate={bitrate}&format={format_type}"
+            api_url = f"https://nmobi.kuwo.cn/mobi.s?f=web&user=0&source=kwplayer_ar_4.4.2.7_B_nuoweida_vh.apk&type=convert_url_with_sign&rid={rid}&bitrate={bitrate}&format=mp3"
             r = self.fetch(api_url, headers=self.mobile_headers, timeout=5)
             data = r.json()
-            if data.get('code') == 200 or data.get('data'):
-                return data.get('data', {}).get('url', '')
-        except Exception as e:
+            url = (data.get('data') or {}).get('url', '')
+            if url and url.startswith('http') and not self._is_preview_tone(url):
+                return url
+        except Exception:
             pass
         return ''
 
