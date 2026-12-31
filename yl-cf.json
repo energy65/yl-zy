@@ -460,7 +460,7 @@
             "type": 3
         }, {
             "key": "布布PY",
-            "name": "👌布布丨[4k影视]",
+            "name": "👌布布丨[免扫4k]",
             "api": "./布布.py",
             "filterable": 1,
             "quickSearch": 1,
@@ -476,7 +476,7 @@
             "type": 3
         }, {
             "key": "山楂.py",
-            "name": "👌山楂影视 |[1080P&4k] ",
+            "name": "👌山楂影视 |[免扫4k] ",
             "api": "./山楂.py",
             "filterable": 1,
             "quickSearch": 1,
@@ -532,7 +532,7 @@
             "type": 3
         }, {
             "key": "枫叶影院 PY",
-            "name": "👌枫叶影院丨[4k影视]",
+            "name": "👌枫叶影院丨[免扫4k]",
             "api": "./枫叶影院.py",
             "filterable": 1,
             "quickSearch": 1,
@@ -540,7 +540,7 @@
             "type": 3
         }, {
             "key": "蝴蝶影视4k PY",
-            "name": "👌蝴蝶影视4k丨[4k影视]",
+            "name": "👌蝴蝶影视4k丨[免扫4k]",
             "api": "./枫叶影院.py",
             "filterable": 1,
             "quickSearch": 1,
@@ -548,7 +548,7 @@
             "type": 3
         }, {
             "key": "电影侠4k PY",
-            "name": "👌电影侠4k丨[4k影视]",
+            "name": "👌电影侠4k丨[免扫4k]",
             "api": "./电影侠.py",
             "quickSearch": 1,
             "searchable": 1,
@@ -563,7 +563,7 @@
             "type": 3
         }, {
             "key": "4k-av PY",
-            "name": "👌4k-av丨[4k影视-需梯子]",
+            "name": "👌4k-av丨[4免扫4k-需梯子]",
             "api": "./4k-av.py",
             "filterable": 1,
             "quickSearch": 1,
